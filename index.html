@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Placar de Basquete para Transmissão</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: transparent;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            padding-top: 20px;
+        }
+
+        /* Estrutura Principal do Placar */
+        .scoreboard {
+            display: flex;
+            background: rgba(15, 15, 15, 0.9);
+            border: 3px solid #333;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.6);
+            color: white;
+            font-weight: bold;
+            height: 80px;
+        }
+
+        /* Áreas dos Times */
+        .team {
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            min-width: 180px;
+            cursor: pointer;
+        }
+
+        .home { border-left: 6px solid #ff4500; }
+        .away { border-right: 6px solid #1e90ff; flex-direction: row-reverse; }
+
+        .team-name {
+            font-size: 22px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .score {
+            font-size: 38px;
+            background: #000;
+            padding: 0 15px;
+            margin: 0 15px;
+            border-radius: 4px;
+            min-width: 65px;
+            text-align: center;
+            color: #ffcc00;
+            font-family: monospace;
+        }
+
+        /* Área Central (Tempo e Período) */
+        .center-hub {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #222;
+            padding: 0 25px;
+            border-left: 2px solid #333;
+            border-right: 2px solid #333;
+            min-width: 140px;
+            cursor: pointer;
+        }
+
+        .timer {
+            font-size: 32px;
+            color: #ff3333;
+            font-family: monospace;
+        }
+
+        .period {
+            font-size: 14px;
+            color: #aaa;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        /* Instruções discretas para o operador */
+        .instructions {
+            margin-top: 10px;
+            background: rgba(0,0,0,0.5);
+            color: #ccc;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="scoreboard">
+        <!-- TIME DA CASA -->
+        <div class="team home" onclick="changeScore('home', 1)" oncontextmenu="changeScore('home', -1); return false;">
+            <div class="team-name">CASA</div>
+            <div class="score" id="score-home">00</div>
+        </div>
+
+        <!-- TEMPO E QUARTO -->
+        <div class="center-hub" onclick="toggleTimer()" oncontextmenu="nextPeriod(); return false;">
+            <div class="timer" id="timer">10:00</div>
+            <div class="period" id="period">1º QUARTO</div>
+        </div>
+
+        <!-- TIME VISITANTE -->
+        <div class="team away" onclick="changeScore('away', 1)" oncontextmenu="changeScore('away', -1); return false;">
+            <div class="team-name">VISITANTE</div>
+            <div class="score" id="score-away">00</div>
+        </div>
+    </div>
+
+    <div class="instructions">
+        Toque nos times para +1 ponto (Botão direito / Segurar para -1) | Toque no meio para Iniciar/Pausar o tempo
+    </div>
+
+    <script>
+        // Variáveis de controle
+        let scores = { home: 0, away: 0 };
+        let timeRemaining = 600; // 10 minutos em segundos
+        let timerId = null;
+        let currentPeriod = 1;
+
+        // Função para atualizar os pontos
+        function changeScore(team, val) {
+            scores[team] = Math.max(0, scores[team] + val);
+            document.getElementById(`score-${team}`).innerText = String(scores[team]).padStart(2, '0');
+        }
+
+        // Função para formatar o tempo (MM:SS)
+        function formatTime(seconds) {
+            let mins = Math.floor(seconds / 60);
+            let secs = seconds % 60;
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        // Iniciar ou pausar o cronômetro
+        function toggleTimer() {
+            if (timerId) {
+                clearInterval(timerId);
+                timerId = null;
+                document.getElementById('timer').style.opacity = "0.6"; // Efeito visual de pausado
+            } else {
+                document.getElementById('timer').style.opacity = "1";
+                timerId = setInterval(() => {
+                    if (timeRemaining > 0) {
+                        timeRemaining--;
+                        document.getElementById('timer').innerText = formatTime(timeRemaining);
+                    } else {
+                        clearInterval(timerId);
+                        timerId = null;
+                        alert("Fim do período!");
+                    }
+                }, 1000);
+            }
+        }
+
+        // Mudar o período do jogo (1º a 4º Quarto)
+        function nextPeriod() {
+            currentPeriod = (currentPeriod % 4) + 1;
+            document.getElementById('period').innerText = `${currentPeriod}º QUARTO`;
+            timeRemaining = 600; // Reseta para 10 minutos
+            document.getElementById('timer').innerText = formatTime(timeRemaining);
+        }
+    </script>
+</body>
+</html>
